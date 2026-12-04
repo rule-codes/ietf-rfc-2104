@@ -1,8 +1,15 @@
-import RFC_2104
+import IETF_RFC_2104
 import Testing
 
-@Suite
-struct `RFC 2104 Tests` {
+enum `IETF.RFC.2104.HMAC Tests` {}
+
+extension `IETF.RFC.2104.HMAC Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `IETF.RFC.2104.HMAC Tests`.Test.Unit {
 
     @Test
     func `RFC 2202 HMAC-SHA-1 test cases`() {

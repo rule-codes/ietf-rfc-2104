@@ -12,10 +12,11 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 2104", targets: ["RFC 2104"])
+        .library(name: "IETF RFC 2104", targets: ["IETF RFC 2104"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/fips-180-4",
             branch: "main"
@@ -27,17 +28,18 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 2104",
+            name: "IETF RFC 2104",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "FIPS 180-4", package: "fips-180-4"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
         .testTarget(
-            name: "RFC 2104 Tests",
+            name: "IETF RFC 2104 Tests",
             dependencies: [
-                .target(name: "RFC 2104")
+                .target(name: "IETF RFC 2104")
             ]
         ),
     ],
