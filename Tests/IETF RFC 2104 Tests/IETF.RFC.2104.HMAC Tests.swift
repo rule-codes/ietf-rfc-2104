@@ -36,7 +36,6 @@ extension `IETF.RFC.2104.HMAC Tests`.Test.Unit {
             hmac.code(for: [UInt8](repeating: 0xcd, count: 50), key: hex("0102030405060708090a0b0c0d0e0f10111213141516171819"))
                 == hex("82558a389a443c0ea4cc819899f2083a85f0faa3e578f8077a2e3ff46729665b")
         )
-        // Test case 5: the code truncated to 128 bits.
         #expect(Array(hmac.code(for: Array("Test With Truncation".utf8), key: [UInt8](repeating: 0x0c, count: 20)).prefix(16)) == hex("a3b6167473100ee06e0c796c2955552b"))
         #expect(
             hmac.code(for: Array("Test Using Larger Than Block-Size Key - Hash Key First".utf8), key: [UInt8](repeating: 0xaa, count: 131))
@@ -68,7 +67,6 @@ extension `IETF.RFC.2104.HMAC Tests`.Test.Unit {
             hmac.code(for: [UInt8](repeating: 0xcd, count: 50), key: hex("0102030405060708090a0b0c0d0e0f10111213141516171819"))
                 == hex("3e8a69b7783c25851933ab6290af6ca77a9981480850009cc5577c6e1f573b4e6801dd23c4a7d679ccf8a386c674cffb")
         )
-        // Test case 5: the code truncated to 128 bits.
         #expect(Array(hmac.code(for: Array("Test With Truncation".utf8), key: [UInt8](repeating: 0x0c, count: 20)).prefix(16)) == hex("3abf34c3503b2a23a46efc619baef897"))
         #expect(
             hmac.code(for: Array("Test Using Larger Than Block-Size Key - Hash Key First".utf8), key: [UInt8](repeating: 0xaa, count: 131))
@@ -101,7 +99,6 @@ extension `IETF.RFC.2104.HMAC Tests`.Test.Unit {
             hmac.code(for: [UInt8](repeating: 0xcd, count: 50), key: hex("0102030405060708090a0b0c0d0e0f10111213141516171819"))
                 == hex("b0ba465637458c6990e5a8c5f61d4af7e576d97ff94b872de76f8050361ee3dba91ca5c11aa25eb4d679275cc5788063a5f19741120c4f2de2adebeb10a298dd")
         )
-        // Test case 5: the code truncated to 128 bits.
         #expect(Array(hmac.code(for: Array("Test With Truncation".utf8), key: [UInt8](repeating: 0x0c, count: 20)).prefix(16)) == hex("415fad6271580a531d4179bc891d87a6"))
         #expect(
             hmac.code(for: Array("Test Using Larger Than Block-Size Key - Hash Key First".utf8), key: [UInt8](repeating: 0xaa, count: 131))
