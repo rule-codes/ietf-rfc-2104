@@ -14,10 +14,22 @@ extension IETF.RFC.`2104`.HMAC {
 
     public func code(for message: [UInt8], key: [UInt8]) -> [UInt8] {
         let block = hash.blockLength
-        var padded = key.count > block ? hash(key) : key
-        padded += [UInt8](repeating: 0, count: block - padded.count)
-        let inner = hash(padded.map { $0 ^ 0x36 } + message)
-        return hash(padded.map { $0 ^ 0x5c } + inner)
+        let shortened = key.count > block ? hash(key) : key
+        var padded: [UInt8] = []
+        padded.reserveCapacity(block + max(message.count, hash.outputLength))
+        Self.pad(shortened, to: block, with: 0x36, into: &padded)
+        padded += message
+        let inner = hash(padded)
+        padded.removeAll(keepingCapacity: true)
+        Self.pad(shortened, to: block, with: 0x5c, into: &padded)
+        padded += inner
+        return hash(padded)
+    }
+
+    static func pad(_ key: [UInt8], to block: Int, with mask: UInt8, into buffer: inout [UInt8]) {
+        for index in 0..<block {
+            buffer.append((index < key.count ? key[index] : 0) ^ mask)
+        }
     }
 
     public func verify(_ code: [UInt8], for message: [UInt8], key: [UInt8]) -> Bool {
