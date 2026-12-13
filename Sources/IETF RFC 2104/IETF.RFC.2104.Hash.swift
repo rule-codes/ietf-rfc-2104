@@ -29,20 +29,3 @@ extension IETF.RFC.`2104`.Hash {
         function(bytes)
     }
 }
-
-extension IETF.RFC.`2104`.Hash {
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: Hash.init(blockLength: Cardinal(UInt($0)), outputLength: Cardinal(UInt($1)), $2)"
-    )
-    @_disfavoredOverload
-    public init(
-        blockLength: some BinaryInteger,
-        outputLength: some BinaryInteger,
-        _ function: @escaping @Sendable ([UInt8]) -> [UInt8]
-    ) {
-        self.init(blockLength: Cardinal(UInt(blockLength)), outputLength: Cardinal(UInt(outputLength)), function)
-    }
-}
