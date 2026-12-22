@@ -1,6 +1,6 @@
 extension IETF.RFC.`2104` {
 
-    @frozen public struct HMAC: Sendable {
+    @frozen public struct HMAC {
 
         public let hash: Hash
 

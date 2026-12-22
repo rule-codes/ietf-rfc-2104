@@ -1,6 +1,6 @@
 extension IETF.RFC.`2104` {
 
-    @frozen public struct Hash: Sendable {
+    @frozen public struct Hash {
 
         public let blockLength: Int
 
