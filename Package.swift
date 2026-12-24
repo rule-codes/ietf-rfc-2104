@@ -21,10 +21,6 @@ let package = Package(
             url: "https://github.com/rule-codes/nist-fips-180",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/byte",
-            branch: "main"
-        ),
     ],
     targets: [
         .target(
@@ -33,7 +29,6 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "NIST FIPS 180", package: "nist-fips-180"),
-                .product(name: "Byte", package: "byte"),
             ]
         ),
         .testTarget(
