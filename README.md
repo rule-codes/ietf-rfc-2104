@@ -29,4 +29,5 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `IETF.RFC.2104` (enum)
 - `IETF.RFC.2104.HMAC` (struct)
+- `IETF.RFC.2104.HMAC.SHA256` (struct)
 - `IETF.RFC.2104.Hash` (struct)

@@ -21,5 +21,15 @@
                 Benchmark.consume(IETF.RFC.`2104`.HMAC(.sha256).verify(code, for: Self.message, key: Self.key))
             }
         }
+
+        @Test
+        func `HMAC-SHA-256 in parts stays on the stack`() {
+            let code = IETF.RFC.`2104`.HMAC(.sha256).code(for: Self.message, key: Self.key)
+            Self.record("IETF.RFC.`2104`.HMAC.SHA256.verify(_:)", expected: 0) {
+                var hmac = IETF.RFC.`2104`.HMAC.SHA256(key: Self.key.span)
+                hmac.update(Self.message.span)
+                Benchmark.consume(hmac.verify(code.span))
+            }
+        }
     }
 #endif

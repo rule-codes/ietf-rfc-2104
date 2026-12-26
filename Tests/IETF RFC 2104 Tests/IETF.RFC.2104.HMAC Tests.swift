@@ -137,3 +137,27 @@ extension `IETF.RFC.2104.HMAC Tests`.Test.Unit {
         }
     }
 }
+
+extension `IETF.RFC.2104.HMAC Tests`.Test.Unit {
+
+    @Test(arguments: [0, 1, 20, 63, 64, 65, 131], [0, 1, 55, 56, 64, 65, 200])
+    func `HMAC-SHA-256 of a message in parts verifies the code of the whole message`(keyLength: Int, length: Int) {
+        let key = (0..<keyLength).map { UInt8(truncatingIfNeeded: $0 &* 7) }
+        let message = (0..<length).map { UInt8(truncatingIfNeeded: $0) }
+        let code = IETF.RFC.`2104`.HMAC(.sha256).code(for: message, key: key)
+
+        var hmac = IETF.RFC.`2104`.HMAC.SHA256(key: key.span)
+        hmac.update(message.span.extracting(0..<length / 2))
+        hmac.update(message.span.extracting(length / 2..<length))
+
+        let longer = code + [0]
+        let flipped = code.map { $0 ^ 1 }
+        let whole = hmac.verify(code.span)
+        let half = hmac.verify(code.span.extracting(0..<16))
+        let short = hmac.verify(code.span.extracting(0..<15))
+        let long = hmac.verify(longer.span)
+        let other = hmac.verify(flipped.span)
+        #expect(whole && half)
+        #expect(!short && !long && !other)
+    }
+}
