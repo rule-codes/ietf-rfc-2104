@@ -3,7 +3,7 @@ public import NIST_FIPS_180
 
 extension IETF.RFC.`2104`.HMAC {
 
-    public struct SHA256 {
+    public struct SHA256: Sendable {
         var inner = NIST.FIPS.`180`.SHA256.Hasher()
         var outer = NIST.FIPS.`180`.SHA256.Hasher()
 
