@@ -17,7 +17,7 @@ extension IETF.RFC.`2104`.HMAC {
     public func code(for message: [UInt8], key: [UInt8]) -> [UInt8] {
         CPU.Secret.mark(key.span.bytes)
         let block = hash.blockLength
-        let shortened = key.count > block ? hash(key) : key
+        var shortened = key.count > block ? hash(key) : key
         var padded: [UInt8] = []
         let (capacity, overflows) = block.addingReportingOverflow(max(message.count, hash.outputLength))
         if !overflows { padded.reserveCapacity(capacity) }
@@ -27,7 +27,10 @@ extension IETF.RFC.`2104`.HMAC {
         padded.removeAll(keepingCapacity: true)
         Self.pad(shortened, to: block, with: 0x5c, into: &padded)
         padded += inner
-        return hash(padded)
+        let code = hash(padded)
+        CPU.Secret.wipe(&padded)
+        if key.count > block { CPU.Secret.wipe(&shortened) }
+        return code
     }
 
     static func pad(_ key: [UInt8], to block: Int, with mask: UInt8, into buffer: inout [UInt8]) {

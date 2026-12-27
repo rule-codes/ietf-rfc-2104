@@ -11,10 +11,17 @@ extension IETF.RFC.`2104`.HMAC {
         public init(key: Span<UInt8>) {
             CPU.Secret.mark(key.bytes)
             var block = InlineArray<64, UInt8>(repeating: 0)
+            defer { CPU.Secret.wipe(&block) }
             if key.count > 64 {
-                let digest = NIST.FIPS.`180`.SHA256.digest(key.bytes)
-                let bytes = digest.span
-                for index in block.indices where index < bytes.count { block[index] = bytes[index].bitPattern }
+                var digest = NIST.FIPS.`180`.SHA256.digest(key.bytes)
+                do {
+                    let bytes = digest.span
+                    for index in block.indices where index < bytes.count { block[index] = bytes[index].bitPattern }
+                }
+                withUnsafeMutableBytes(of: &digest) { buffer in
+                    var bytes = unsafe MutableRawSpan(_unsafeBytes: buffer)
+                    CPU.Secret.wipe(&bytes)
+                }
             } else {
                 for index in block.indices where index < key.count { block[index] = key[index] }
             }
