@@ -12,9 +12,9 @@ extension IETF.RFC.`2104`.HMAC {
             if key.count > 64 {
                 let digest = NIST.FIPS.`180`.SHA256.digest(key.bytes)
                 let bytes = digest.span
-                for index in bytes.indices { block[index] = bytes[index].bitPattern }
+                for index in block.indices where index < bytes.count { block[index] = bytes[index].bitPattern }
             } else {
-                for index in key.indices { block[index] = key[index] }
+                for index in block.indices where index < key.count { block[index] = key[index] }
             }
             for index in block.indices { block[index] ^= 0x36 }
             inner.update(block.span.bytes)
