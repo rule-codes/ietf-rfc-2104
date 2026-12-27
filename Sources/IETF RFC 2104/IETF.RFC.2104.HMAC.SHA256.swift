@@ -1,4 +1,5 @@
 internal import Byte
+internal import CPU
 public import NIST_FIPS_180
 
 extension IETF.RFC.`2104`.HMAC {
@@ -8,6 +9,7 @@ extension IETF.RFC.`2104`.HMAC {
         var outer = NIST.FIPS.`180`.SHA256.Hasher()
 
         public init(key: Span<UInt8>) {
+            CPU.Secret.mark(key.bytes)
             var block = InlineArray<64, UInt8>(repeating: 0)
             if key.count > 64 {
                 let digest = NIST.FIPS.`180`.SHA256.digest(key.bytes)
@@ -32,19 +34,23 @@ extension IETF.RFC.`2104`.HMAC.SHA256 {
 
     public func finalize() -> NIST.FIPS.`180`.Digest {
         let digest = inner.finalize()
+        unsafe CPU.Secret.mark(digest.span.bytes)
         var outer = outer
         unsafe outer.update(digest.span.bytes)
-        return outer.finalize()
+        let code = outer.finalize()
+        unsafe CPU.Secret.mark(code.span.bytes)
+        return code
     }
 
     public func verify(_ code: Span<UInt8>) -> Bool {
         let digest = finalize()
+        unsafe CPU.Secret.mark(digest.span.bytes)
         let expected = digest.span
         guard code.count <= expected.count, code.count >= expected.count / 2 else { return false }
         var difference: UInt8 = 0
         for index in code.indices {
             difference |= code[index] ^ expected[index].bitPattern
         }
-        return difference == 0
+        return CPU.Secret.release(difference) == 0
     }
 }

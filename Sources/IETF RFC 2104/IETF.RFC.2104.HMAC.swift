@@ -1,3 +1,5 @@
+internal import CPU
+
 extension IETF.RFC.`2104` {
 
     @frozen public struct HMAC {
@@ -13,6 +15,7 @@ extension IETF.RFC.`2104` {
 extension IETF.RFC.`2104`.HMAC {
 
     public func code(for message: [UInt8], key: [UInt8]) -> [UInt8] {
+        CPU.Secret.mark(key.span.bytes)
         let block = hash.blockLength
         let shortened = key.count > block ? hash(key) : key
         var padded: [UInt8] = []
@@ -35,7 +38,9 @@ extension IETF.RFC.`2104`.HMAC {
     }
 
     public func verify(_ code: [UInt8], for message: [UInt8], key: [UInt8]) -> Bool {
+        CPU.Secret.mark(key.span.bytes)
         let expected = self.code(for: message, key: key)
+        CPU.Secret.mark(expected.span.bytes)
         guard code.count <= expected.count,
             code.count >= max(expected.count / 2, 10)
         else { return false }
@@ -43,6 +48,6 @@ extension IETF.RFC.`2104`.HMAC {
         for index in code.indices {
             difference |= code[index] ^ expected[index]
         }
-        return difference == 0
+        return CPU.Secret.release(difference) == 0
     }
 }
