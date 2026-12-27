@@ -161,3 +161,42 @@ extension `IETF.RFC.2104.HMAC Tests`.Test.Unit {
         #expect(!short && !long && !other)
     }
 }
+
+extension `IETF.RFC.2104.HMAC Tests`.Test.Unit {
+
+    static func check(_ test: Wycheproof.Test, with hash: IETF.RFC.`2104`.Hash) {
+        let hmac = IETF.RFC.`2104`.HMAC(hash)
+        let tag = hex(test.tag)
+        let code = hmac.code(for: hex(test.message), key: hex(test.key))
+        #expect(hmac.verify(tag, for: hex(test.message), key: hex(test.key)) == (test.result == .valid))
+        #expect((Array(code.prefix(tag.count)) == tag) == (test.result == .valid))
+    }
+
+    @Test(arguments: Wycheproof.sha1)
+    func `Wycheproof HMAC-SHA-1 vectors`(_ test: Wycheproof.Test) {
+        Self.check(test, with: .sha1)
+    }
+
+    @Test(arguments: Wycheproof.sha256)
+    func `Wycheproof HMAC-SHA-256 vectors`(_ test: Wycheproof.Test) {
+        Self.check(test, with: .sha256)
+
+        let key = hex(test.key)
+        let message = hex(test.message)
+        let tag = hex(test.tag)
+        var streamed = IETF.RFC.`2104`.HMAC.SHA256(key: key.span)
+        streamed.update(message.span)
+        let verified = streamed.verify(tag.span)
+        #expect(verified == (test.result == .valid))
+    }
+
+    @Test(arguments: Wycheproof.sha384)
+    func `Wycheproof HMAC-SHA-384 vectors`(_ test: Wycheproof.Test) {
+        Self.check(test, with: .sha384)
+    }
+
+    @Test(arguments: Wycheproof.sha512)
+    func `Wycheproof HMAC-SHA-512 vectors`(_ test: Wycheproof.Test) {
+        Self.check(test, with: .sha512)
+    }
+}
