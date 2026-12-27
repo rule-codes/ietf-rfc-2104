@@ -31,5 +31,21 @@
                 Benchmark.consume(hmac.verify(code.span))
             }
         }
+
+        @Test
+        func `An HMAC-SHA-256 is made, fed and finished on the stack`() {
+            Self.record("IETF.RFC.`2104`.HMAC.SHA256.init(key:)", expected: 0) {
+                Benchmark.consume(IETF.RFC.`2104`.HMAC.SHA256(key: Self.key.span))
+            }
+            Self.record("IETF.RFC.`2104`.HMAC.SHA256.update(_:)", expected: 0) {
+                var hmac = IETF.RFC.`2104`.HMAC.SHA256(key: Self.key.span)
+                hmac.update(Self.message.span)
+                Benchmark.consume(hmac)
+            }
+            let hmac = IETF.RFC.`2104`.HMAC.SHA256(key: Self.key.span)
+            Self.record("IETF.RFC.`2104`.HMAC.SHA256.finalize()", expected: 0) {
+                Benchmark.consume(hmac.finalize())
+            }
+        }
     }
 #endif
