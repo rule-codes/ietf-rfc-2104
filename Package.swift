@@ -38,8 +38,11 @@ let package = Package(
         .testTarget(
             name: "IETF RFC 2104 Tests",
             dependencies: [
-                .target(name: "IETF RFC 2104")
-            ]
+                .target(name: "IETF RFC 2104"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180"),
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]
