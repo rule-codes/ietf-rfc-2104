@@ -37,4 +37,3 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `IETF.RFC.2104.HMAC` (struct)
 - `IETF.RFC.2104.HMAC.SHA256` (struct)
 - `IETF.RFC.2104.Hash` (struct)
-- `IETF.RFC.2104.Hash.Error` (enum)

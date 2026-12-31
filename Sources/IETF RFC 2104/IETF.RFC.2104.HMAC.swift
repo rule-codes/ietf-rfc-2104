@@ -54,3 +54,6 @@ extension IETF.RFC.`2104`.HMAC {
         return CPU.Secret.release(difference) == 0
     }
 }
+
+extension IETF.RFC.`2104`.HMAC: Swift.Equatable {}
+extension IETF.RFC.`2104`.HMAC: Swift.Hashable {}
