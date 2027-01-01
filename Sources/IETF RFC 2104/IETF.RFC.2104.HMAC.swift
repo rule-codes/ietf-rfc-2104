@@ -1,4 +1,6 @@
+internal import Byte
 internal import CPU
+internal import NIST_FIPS_180
 
 extension IETF.RFC.`2104` {
 
@@ -16,28 +18,44 @@ extension IETF.RFC.`2104`.HMAC {
 
     public func code(for message: [UInt8], key: [UInt8]) -> [UInt8] {
         CPU.Secret.mark(key.span.bytes)
-        let block = hash.blockLength
-        var shortened = key.count > block ? hash(key) : key
-        var padded: [UInt8] = []
-        let (capacity, overflows) = block.addingReportingOverflow(max(message.count, hash.outputLength))
-        if !overflows { padded.reserveCapacity(capacity) }
-        Self.pad(shortened, to: block, with: 0x36, into: &padded)
-        padded += message
-        let inner = hash(padded)
-        padded.removeAll(keepingCapacity: true)
-        Self.pad(shortened, to: block, with: 0x5c, into: &padded)
-        padded += inner
-        let code = hash(padded)
-        CPU.Secret.wipe(&padded)
-        if key.count > block { CPU.Secret.wipe(&shortened) }
-        return code
+        switch hash.algorithm {
+        case .sha1: return code(NIST.FIPS.`180`.SHA1.Hasher.self, for: message, key: key)
+        case .sha256: return code(NIST.FIPS.`180`.SHA256.Hasher.self, for: message, key: key)
+        case .sha384: return code(NIST.FIPS.`180`.SHA384.Hasher.self, for: message, key: key)
+        case .sha512: return code(NIST.FIPS.`180`.SHA512.Hasher.self, for: message, key: key)
+        }
     }
 
-    static func pad(_ key: [UInt8], to block: Int, with mask: UInt8, into buffer: inout [UInt8]) {
-        while buffer.count < block {
-            let index = buffer.count
-            buffer.append((index < key.count ? key[index] : 0) ^ mask)
+    private func code<Engine: IETF.RFC.`2104`.Hash.Engine>(_: Engine.Type, for message: [UInt8], key: [UInt8]) -> [UInt8] {
+        let length = hash.blockLength
+        var block = InlineArray<128, UInt8>(repeating: 0)
+        defer { CPU.Secret.wipe(&block) }
+        if key.count > length {
+            var shortening = Engine()
+            shortening.update(key.span.bytes)
+            var digest = shortening.finalize()
+            do {
+                let bytes = digest.span
+                for index in block.indices where index < bytes.count { block[index] = bytes[index].bitPattern }
+            }
+            withUnsafeMutableBytes(of: &digest) { buffer in
+                var bytes = unsafe MutableRawSpan(_unsafeBytes: buffer)
+                CPU.Secret.wipe(&bytes)
+            }
+        } else {
+            for index in block.indices where index < key.count { block[index] = key[index] }
         }
+        for index in block.indices { block[index] ^= 0x36 }
+        var inner = Engine()
+        inner.update(block.span.bytes.extracting(0..<length))
+        inner.update(message.span.bytes)
+        let digest = inner.finalize()
+        unsafe CPU.Secret.mark(digest.span.bytes)
+        for index in block.indices { block[index] ^= 0x36 ^ 0x5c }
+        var outer = Engine()
+        outer.update(block.span.bytes.extracting(0..<length))
+        unsafe outer.update(digest.span.bytes)
+        return [UInt8](bitPatterns: outer.finalize())
     }
 
     public func verify(_ code: [UInt8], for message: [UInt8], key: [UInt8]) -> Bool {
