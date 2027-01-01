@@ -9,7 +9,7 @@
 
         @Test
         func `HMAC code hashes an inner and an outer block`() {
-            Self.record("IETF.RFC.`2104`.HMAC.code(for:key:)", expected: 3) {
+            Self.record("IETF.RFC.`2104`.HMAC.code(for:key:)", expected: 1) {
                 Benchmark.consume(IETF.RFC.`2104`.HMAC(.sha256).code(for: Self.message, key: Self.key))
             }
         }
@@ -17,7 +17,7 @@
         @Test
         func `HMAC verify computes the expected code`() {
             let code = IETF.RFC.`2104`.HMAC(.sha256).code(for: Self.message, key: Self.key)
-            Self.record("IETF.RFC.`2104`.HMAC.verify(_:for:key:)", expected: 3) {
+            Self.record("IETF.RFC.`2104`.HMAC.verify(_:for:key:)", expected: 1) {
                 Benchmark.consume(IETF.RFC.`2104`.HMAC(.sha256).verify(code, for: Self.message, key: Self.key))
             }
         }
